@@ -174,7 +174,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/ascii-telemetry-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/ascii-telemetry-light.svg">
-    <img src="./assets/ascii-telemetry-dark.svg" alt="ASCII Sharks Ocean Engine &amp; Stack Telemetry" width="100%">
+    <img src="./assets/ascii-telemetry-dark.svg" alt="ASCII Sleeping Cat &amp; Stack Telemetry" width="100%">
   </picture>
 </p>
 
