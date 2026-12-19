@@ -134,102 +134,97 @@ def fetch_github_telemetry():
         }
 
 
-# High-resolution dot-art sleeping cat (72x30 sub-pixels, inspired by Braille dot-art)
-# Legend: '#' = bright dot, 'c' = cyan sleepy eye dot, 'p' = soft pink nose dot
-CAT_DOT_BASE = [
-    "                                    ##              ##                  ",
-    "                                   ####            ####                 ",
-    "                                  ##  ##          ##  ##                ",
-    "              ################   ##    ##        ##    ##               ",
-    "          ####                ####      ##########      ##              ",
-    "        ###                                              ##             ",
-    "      ###                                                 ##            ",
-    "     ##                                                    ##           ",
-    "    ##                                                      ##          ",
-    "   ##                                                        ##         ",
-    "  ##                                                          ##        ",
-    " ##                                                           ##        ",
-    " ##                                 cccc         cccc         ##        ",
-    "##           ###########             cc           cc          ##        ",
-    "##         ###         ###                                   ##         ",
-    "##        ##             ##                pp               ##          ",
-    " ##      ##               ##                               ##           ",
-    "  ##     ##       ####    ##       ####          ####     ##            ",
-    "   ###    ###   ###  ###   ###   ###  ###      ###  ###  ##             ",
-    "     ####   #####      ##### #####      ########      ####              ",
-    "        ################################################                ",
+# Exact Braille sleeping cat provided by the user (24x8 Braille cells -> 48x32 sub-pixels)
+BRAILLE_CAT = [
+    "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀",
+    "⠀⠀⠀⢀⣴⠖⠚⠛⠒⠶⠦⣤⡾⠋⠙⣦⣤⣤⣤⡴⠚⢳⡀⠀",
+    "⠀⠀⢠⠟⠀⠀⠀⠀⠀⠀⠀⠘⠃⠀⠀⠀⠀⠀⠀⠀⠀⠘⣇⠀",
+    "⠀⣠⡟⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡆",
+    "⣸⠋⠟⡀⠀⠀⢀⡀⠀⠀⠀⠀⠀⠀⢧⣤⠆⢀⡀⢠⣤⡤⢸⡇",
+    "⠹⣄⠀⠙⠛⠛⠉⠉⠹⣧⠀⠚⠓⢦⡀⠀⠀⠈⠉⠀⠀⢠⣿⡄",
+    "⠀⠙⢳⢦⣤⣤⣤⢴⡿⡳⠶⢤⣤⡼⣷⠦⢤⣤⣤⡤⡴⣿⠞⠃",
+    "⠀⠀⠁⠊⠁⠈⠈⠁⠀⠀⠈⠁⠉⠀⠁⠀⠉⠐⠁⠉⠀⠀⠀⠀",
 ]
 
-# Breathing inhale variant: back rises 1px higher (rows 3-7 shifted slightly)
-CAT_DOT_INHALE = [
-    "                                    ##              ##                  ",
-    "                                   ####            ####                 ",
-    "              ################    ##  ##          ##  ##                ",
-    "          ####                #####    ##        ##    ##               ",
-    "        ###                             ##########      ##              ",
-    "      ###                                                ##             ",
-    "     ##                                                   ##            ",
-    "    ##                                                     ##           ",
-    "   ##                                                       ##          ",
-    "  ##                                                         ##         ",
-    " ##                                                           ##        ",
-    " ##                                                           ##        ",
-    " ##                                 cccc         cccc         ##        ",
-    "##           ###########             cc           cc          ##        ",
-    "##         ###         ###                                   ##         ",
-    "##        ##             ##                pp               ##          ",
-    " ##      ##               ##                               ##           ",
-    "  ##     ##       ####    ##       ####          ####     ##            ",
-    "   ###    ###   ###  ###   ###   ###  ###      ###  ###  ##             ",
-    "     ####   #####      ##### #####      ########      ####              ",
-    "        ################################################                ",
-]
+# Standard Unicode Braille 2x4 dot bit mapping: (dx, dy) for bits 0..7
+BRAILLE_BITS = (
+    (0x01, 0, 0),
+    (0x02, 0, 1),
+    (0x04, 0, 2),
+    (0x08, 1, 0),
+    (0x10, 1, 1),
+    (0x20, 1, 2),
+    (0x40, 0, 3),
+    (0x80, 1, 3),
+)
+
+
+def decode_braille_dots(lines):
+    """Decodes Unicode Braille lines into a set of (x, y) sub-pixel coordinates."""
+    dots = set()
+    for r, line in enumerate(lines):
+        for c, ch in enumerate(line):
+            code = ord(ch) - 0x2800
+            if 0 < code <= 0xFF:
+                for mask, dx, dy in BRAILLE_BITS:
+                    if code & mask:
+                        dots.add((c * 2 + dx, r * 4 + dy))
+    return dots
 
 
 def simulate_sleeping_cat_frames(num_frames, cols, rows, cw, ch, vx, vy):
     """
-    Renders a 12-frame seamless Braille/dot-art sleeping cat animation:
-    - Crisp 2x4-style dot matrix silhouette matching the reference dot-art aesthetic
-    - Gentle breathing motion (back rising & falling)
-    - Floating dot-art 'z' / 'Z' sleep bubbles drifting up-right
+    Renders a 12-frame seamless Braille dot-art sleeping cat animation:
+    - Exact 48x32 dot matrix decoded from the user's Braille art
+    - Subtle breathing motion (upper back & head gently rise 1 dot on inhale)
+    - Floating 'z' / 'Z' sleep bubbles drifting up-right
     - Twinkling ambient grid motes
     """
-    poses = [CAT_DOT_BASE, CAT_DOT_BASE, CAT_DOT_INHALE, CAT_DOT_INHALE]
-    dot_step = 4.6
-    dot_size = 2.2
-    art_w = len(CAT_DOT_BASE[0]) * dot_step
-    art_h = len(CAT_DOT_BASE) * dot_step
+    base_dots = decode_braille_dots(BRAILLE_CAT)
+    # Inhale variant: gently lift the upper back/ear contour (y <= 15, x <= 38) by 1 sub-pixel
+    inhale_dots = set()
+    for x, y in base_dots:
+        if 4 <= y <= 14 and 6 <= x <= 36:
+            inhale_dots.add((x, y - 1))
+        else:
+            inhale_dots.add((x, y))
+
+    poses = [base_dots, base_dots, inhale_dots, inhale_dots]
+
+    dot_step_x = 5.4
+    dot_step_y = 4.6
+    dot_size = 2.3
+    art_w = 48 * dot_step_x
+    art_h = 32 * dot_step_y
 
     vw = cols * cw
     vh = rows * ch
-    ox = vx + (vw - art_w) / 2.0 + 4.0
-    oy = vy + (vh - art_h) / 2.0 + 18.0
+    ox = vx + (vw - art_w) / 2.0 - 4.0
+    oy = vy + (vh - art_h) / 2.0 + 10.0
 
     ambient_colors = ["#38bdf8", "#818cf8", "#f43f5e", "#bed4ff"]
     frames_svg = []
 
     for f in range(num_frames):
-        pose = poses[(f // 3) % len(poses)]
+        dots = poses[(f // 3) % len(poses)]
         phase = (f / float(num_frames)) * math.pi * 2.0
 
         lines = [f'    <g class="cat-frame f{f}">']
-        cat_dots = []
-        eye_dots = []
-        nose_dots = []
+        cat_segs = []
+        eye_segs = []
+        nose_segs = []
 
-        for r_idx, row_str in enumerate(pose):
-            for c_idx, ch_px in enumerate(row_str):
-                if ch_px == " ":
-                    continue
-                px = ox + c_idx * dot_step
-                py = oy + r_idx * dot_step
-                seg = f"M{px:.1f},{py:.1f}h{dot_size}v{dot_size}h-{dot_size}z"
-                if ch_px == "c":
-                    eye_dots.append(seg)
-                elif ch_px == "p":
-                    nose_dots.append(seg)
-                else:
-                    cat_dots.append(seg)
+        for x, y in sorted(dots):
+            px = ox + x * dot_step_x
+            py = oy + y * dot_step_y
+            seg = f"M{px:.1f},{py:.1f}h{dot_size}v{dot_size}h-{dot_size}z"
+            # Highlight closed eyes (left eye ~x:28-33, right eye ~x:38-43, y:18-21) & nose (x:34-37, y:18-20)
+            if 18 <= y <= 21 and (28 <= x <= 33 or 39 <= x <= 43):
+                eye_segs.append(seg)
+            elif 17 <= y <= 19 and 34 <= x <= 37:
+                nose_segs.append(seg)
+            else:
+                cat_segs.append(seg)
 
         # Ambient twinkling stars/motes in the dark grid (outside cat bounding box)
         ambient_paths = {col: [] for col in ambient_colors}
@@ -252,16 +247,16 @@ def simulate_sleeping_cat_frames(num_frames, cols, rows, cw, ch, vx, vy):
             if segs:
                 lines.append(f'      <path d="{"".join(segs)}" fill="{k_col}" fill-opacity="0.72"/>')
 
-        if cat_dots:
-            lines.append(f'      <path d="{"".join(cat_dots)}" fill="#e2e8f0"/>')
-        if eye_dots:
-            lines.append(f'      <path d="{"".join(eye_dots)}" fill="#38bdf8"/>')
-        if nose_dots:
-            lines.append(f'      <path d="{"".join(nose_dots)}" fill="#fb7185"/>')
+        if cat_segs:
+            lines.append(f'      <path d="{"".join(cat_segs)}" fill="#e2e8f0"/>')
+        if eye_segs:
+            lines.append(f'      <path d="{"".join(eye_segs)}" fill="#38bdf8"/>')
+        if nose_segs:
+            lines.append(f'      <path d="{"".join(nose_segs)}" fill="#fb7185"/>')
 
         # Floating 'z' / 'Z' sleep bubbles drifting up-right from the cat's head
-        head_c = 49
-        head_r = 6
+        head_c = 47
+        head_r = 7
         zzz_specs = [
             (0.0, 0, 0, "z", "#38bdf8"),
             (0.33, 3, -2, "Z", "#7dd3fc"),
