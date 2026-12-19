@@ -134,179 +134,149 @@ def fetch_github_telemetry():
         }
 
 
-# Cozy curled-up sleeping cat in side-profile (head resting on paws, arched tabby back, swaying tail)
-# Uses '#' as an interior fur-fill marker that gets rendered with shaded ASCII fur blocks.
-CAT_POSE_0 = [
-    r"         /\___/\                            ",
-    r"        /#######\                           ",
-    r"       |##-###-##|    _..---.._             ",
-    r"       =\###w###/=  .'###~#~###'.           ",
-    r"         )#####(   /##~#####~####\    __    ",
-    r"        /#######\ /#####~#####~###\  /##\   ",
-    r"       |##(___)##|#########~#######||####|  ",
-    r"        \_______/___________________\\__/   ",
+# High-resolution dot-art sleeping cat (72x30 sub-pixels, inspired by Braille dot-art)
+# Legend: '#' = bright dot, 'c' = cyan sleepy eye dot, 'p' = soft pink nose dot
+CAT_DOT_BASE = [
+    "                                    ##              ##                  ",
+    "                                   ####            ####                 ",
+    "                                  ##  ##          ##  ##                ",
+    "              ################   ##    ##        ##    ##               ",
+    "          ####                ####      ##########      ##              ",
+    "        ###                                              ##             ",
+    "      ###                                                 ##            ",
+    "     ##                                                    ##           ",
+    "    ##                                                      ##          ",
+    "   ##                                                        ##         ",
+    "  ##                                                          ##        ",
+    " ##                                                           ##        ",
+    " ##                                 cccc         cccc         ##        ",
+    "##           ###########             cc           cc          ##        ",
+    "##         ###         ###                                   ##         ",
+    "##        ##             ##                pp               ##          ",
+    " ##      ##               ##                               ##           ",
+    "  ##     ##       ####    ##       ####          ####     ##            ",
+    "   ###    ###   ###  ###   ###   ###  ###      ###  ###  ##             ",
+    "     ####   #####      ##### #####      ########      ####              ",
+    "        ################################################                ",
 ]
 
-CAT_POSE_1 = [
-    r"                                            ",
-    r"         /\___/\                            ",
-    r"        /#######\     _..---.._             ",
-    r"       |##u###u##|  .'###~#~###'.      .-.  ",
-    r"       =\###w###/= /##~#####~####\    /##/  ",
-    r"         )#####(  /#####~#####~###\  |##/   ",
-    r"        /#######\|#########~#######| |#/    ",
-    r"       |##(___)##|_________________|/_/     ",
-]
-
-CAT_POSE_2 = [
-    r"         /\___/\                            ",
-    r"        /#######\                           ",
-    r"       |##-###-##|    _..---.._             ",
-    r"       =\###w###/=  .'###~#~###'.           ",
-    r"         )#####(   /##~#####~####\          ",
-    r"        /#######\ /#####~#####~###\  .--.   ",
-    r"       |##(___)##|#########~#######|(####)  ",
-    r"        \_______/___________________\`--'   ",
+# Breathing inhale variant: back rises 1px higher (rows 3-7 shifted slightly)
+CAT_DOT_INHALE = [
+    "                                    ##              ##                  ",
+    "                                   ####            ####                 ",
+    "              ################    ##  ##          ##  ##                ",
+    "          ####                #####    ##        ##    ##               ",
+    "        ###                             ##########      ##              ",
+    "      ###                                                ##             ",
+    "     ##                                                   ##            ",
+    "    ##                                                     ##           ",
+    "   ##                                                       ##          ",
+    "  ##                                                         ##         ",
+    " ##                                                           ##        ",
+    " ##                                                           ##        ",
+    " ##                                 cccc         cccc         ##        ",
+    "##           ###########             cc           cc          ##        ",
+    "##         ###         ###                                   ##         ",
+    "##        ##             ##                pp               ##          ",
+    " ##      ##               ##                               ##           ",
+    "  ##     ##       ####    ##       ####          ####     ##            ",
+    "   ###    ###   ###  ###   ###   ###  ###      ###  ###  ##             ",
+    "     ####   #####      ##### #####      ########      ####              ",
+    "        ################################################                ",
 ]
 
 
 def simulate_sleeping_cat_frames(num_frames, cols, rows, cw, ch, vx, vy):
     """
-    Renders a 12-frame seamless sleeping cat animation on the monospace cell grid:
-    - Unmistakable curled-up sleeping cat with shaded ASCII fur interior,
-      closed sleepy eyes, whiskers, pink nose, tabby stripes, and swaying tail
-    - Soft cozy rug underneath
-    - Floating 'z' / 'Z' sleep bubbles drifting up-right from the head
-    - Twinkling ambient pixel motes in the dark terminal grid
+    Renders a 12-frame seamless Braille/dot-art sleeping cat animation:
+    - Crisp 2x4-style dot matrix silhouette matching the reference dot-art aesthetic
+    - Gentle breathing motion (back rising & falling)
+    - Floating dot-art 'z' / 'Z' sleep bubbles drifting up-right
+    - Twinkling ambient grid motes
     """
-    poses = [CAT_POSE_0, CAT_POSE_1, CAT_POSE_2, CAT_POSE_1]
-    cat_w = len(CAT_POSE_0[0])
-    cat_h = len(CAT_POSE_0)
+    poses = [CAT_DOT_BASE, CAT_DOT_BASE, CAT_DOT_INHALE, CAT_DOT_INHALE]
+    dot_step = 4.6
+    dot_size = 2.2
+    art_w = len(CAT_DOT_BASE[0]) * dot_step
+    art_h = len(CAT_DOT_BASE) * dot_step
 
-    # Center cat nicely in the 66x24 grid
-    start_c = (cols - cat_w) // 2 + 1
-    start_r = (rows - cat_h) // 2 + 2
-
-    # Cushion / rug line under the cat
-    cushion_r = start_r + cat_h
-    cushion_c0 = start_c + 5
-    cushion_c1 = start_c + cat_w - 3
+    vw = cols * cw
+    vh = rows * ch
+    ox = vx + (vw - art_w) / 2.0 + 4.0
+    oy = vy + (vh - art_h) / 2.0 + 18.0
 
     ambient_colors = ["#38bdf8", "#818cf8", "#f43f5e", "#bed4ff"]
-    fur_glyphs = ".:;:"
     frames_svg = []
 
     for f in range(num_frames):
-        pose_idx = (f // 3) % len(poses)
-        pose = poses[pose_idx]
+        pose = poses[(f // 3) % len(poses)]
         phase = (f / float(num_frames)) * math.pi * 2.0
 
         lines = [f'    <g class="cat-frame f{f}">']
-        occupied = set()
-        cell_rects = {}
-        text_by_color = {}
+        cat_dots = []
+        eye_dots = []
+        nose_dots = []
 
-        # 1. Soft cozy mat/rug under the cat
-        for c in range(cushion_c0, cushion_c1):
-            occupied.add((c, cushion_r))
-            x = vx + c * cw
-            y = vy + cushion_r * ch
-            cell_rects.setdefault("#0f172a", []).append(f"M{x + 1},{y + 1}h{cw - 1}v{ch - 1}h-{cw - 1}z")
-            text_by_color.setdefault("#334155", []).append((x + cw / 2.0, y + ch / 2.0 + 3.0, "═"))
-
-        # 2. Cat ASCII cells with interior fur shading & highlights
-        for dr, row_str in enumerate(pose):
-            for dc, ch_glyph in enumerate(row_str):
-                if ch_glyph == " ":
+        for r_idx, row_str in enumerate(pose):
+            for c_idx, ch_px in enumerate(row_str):
+                if ch_px == " ":
                     continue
-                c = start_c + dc
-                r = start_r + dr
-                if not (0 <= c < cols and 0 <= r < rows):
-                    continue
-                occupied.add((c, r))
-                x = vx + c * cw
-                y = vy + r * ch
-
-                if ch_glyph == "#":
-                    # Interior fur cell: shaded slate block + subtle fur texture
-                    h_val = hash3(dc, dr, 42)
-                    bg_col = "#162033" if h_val > 0.45 else "#121a2b"
-                    fg_col = "#334155" if h_val > 0.35 else "#1e293b"
-                    render_ch = fur_glyphs[int(h_val * len(fur_glyphs)) % len(fur_glyphs)]
-                elif ch_glyph in ("-", "u") and dr in (2, 3) and 9 <= dc <= 15:
-                    # Closed sleepy eyes
-                    fg_col = "#38bdf8"
-                    bg_col = "#16243a"
-                    render_ch = ch_glyph
-                elif ch_glyph == "w" and dr in (3, 4) and 11 <= dc <= 13:
-                    # Cute pink nose
-                    fg_col = "#fb7185"
-                    bg_col = "#22182b"
-                    render_ch = ch_glyph
-                elif ch_glyph == "=" and dr in (3, 4) and (dc <= 8 or 16 <= dc <= 18):
-                    # Whiskers
-                    fg_col = "#94a3b8"
-                    bg_col = "#0d131f"
-                    render_ch = ch_glyph
-                elif ch_glyph in ("/", "\\", "_") and dr <= 1 and 8 <= dc <= 16:
-                    # Pointy ears
-                    fg_col = "#f1f5f9"
-                    bg_col = "#1a2438"
-                    render_ch = ch_glyph
-                elif ch_glyph == "~":
-                    # Tabby stripes on back
-                    fg_col = "#818cf8"
-                    bg_col = "#182138"
-                    render_ch = ch_glyph
+                px = ox + c_idx * dot_step
+                py = oy + r_idx * dot_step
+                seg = f"M{px:.1f},{py:.1f}h{dot_size}v{dot_size}h-{dot_size}z"
+                if ch_px == "c":
+                    eye_dots.append(seg)
+                elif ch_px == "p":
+                    nose_dots.append(seg)
                 else:
-                    # Crisp fur outline & paws
-                    fg_col = "#e2e8f0"
-                    bg_col = "#131c2e"
-                    render_ch = ch_glyph
+                    cat_dots.append(seg)
 
-                cell_rects.setdefault(bg_col, []).append(f"M{x + 1},{y + 1}h{cw - 1}v{ch - 1}h-{cw - 1}z")
-                text_by_color.setdefault(fg_col, []).append((x + cw / 2.0, y + ch / 2.0 + 3.0, render_ch))
-
-        # 3. Floating 'z' / 'Z' sleep bubbles drifting up-right from the cat's head
-        head_c = start_c + 17
-        head_r = start_r + 1
-        zzz_specs = [
-            (0.0, 0, 0, "z", "#38bdf8"),
-            (0.33, 3, -2, "Z", "#7dd3fc"),
-            (0.66, 6, -4, "Z", "#818cf8"),
-        ]
-        for p_off, b_dc, b_dr, z_char, z_col in zzz_specs:
-            prog = ((f / float(num_frames)) + p_off) % 1.0
-            zc = int(round(head_c + b_dc + prog * 4.5 + math.sin(prog * math.pi * 2.0) * 0.8))
-            zr = int(round(head_r + b_dr - prog * 4.0))
-            if 1 <= zc < cols - 1 and 2 <= zr < rows - 2 and (zc, zr) not in occupied:
-                occupied.add((zc, zr))
-                zx = vx + zc * cw + cw / 2.0
-                zy = vy + zr * ch + ch / 2.0 + 3.0
-                col_final = "#475569" if prog > 0.82 else z_col
-                text_by_color.setdefault(col_final, []).append((zx, zy, z_char))
-
-        # 4. Ambient twinkling stars/motes in the dark grid
+        # Ambient twinkling stars/motes in the dark grid (outside cat bounding box)
         ambient_paths = {col: [] for col in ambient_colors}
         for r in range(1, rows - 1):
             for c in range(1, cols - 1):
-                if (c, r) in occupied:
+                gx = vx + c * cw + cw * 0.66
+                gy = vy + r * ch + ch * 0.64
+                if (ox - 10) <= gx <= (ox + art_w + 10) and (oy - 10) <= gy <= (oy + art_h + 10):
                     continue
                 h = hash3(c, r, 17)
-                if h < 0.055:
+                if h < 0.05:
                     twinkle = math.sin(phase + hash3(c, r, 23) * math.pi * 2.0)
                     if twinkle > -0.15:
                         k_col = ambient_colors[int(hash3(c, r, 31) * len(ambient_colors))]
-                        dx = round(vx + c * cw + cw * 0.66 - 1)
-                        dy = round(vy + r * ch + ch * 0.64 - 1)
+                        dx = round(gx - 1)
+                        dy = round(gy - 1)
                         ambient_paths[k_col].append(f"M{dx},{dy}h2v2h-2z")
 
         for k_col, segs in ambient_paths.items():
             if segs:
                 lines.append(f'      <path d="{"".join(segs)}" fill="{k_col}" fill-opacity="0.72"/>')
 
-        for bg_col, segs in cell_rects.items():
-            lines.append(f'      <path d="{"".join(segs)}" fill="{bg_col}"/>')
+        if cat_dots:
+            lines.append(f'      <path d="{"".join(cat_dots)}" fill="#e2e8f0"/>')
+        if eye_dots:
+            lines.append(f'      <path d="{"".join(eye_dots)}" fill="#38bdf8"/>')
+        if nose_dots:
+            lines.append(f'      <path d="{"".join(nose_dots)}" fill="#fb7185"/>')
+
+        # Floating 'z' / 'Z' sleep bubbles drifting up-right from the cat's head
+        head_c = 49
+        head_r = 6
+        zzz_specs = [
+            (0.0, 0, 0, "z", "#38bdf8"),
+            (0.33, 3, -2, "Z", "#7dd3fc"),
+            (0.66, 6, -4, "Z", "#818cf8"),
+        ]
+        text_by_color = {}
+        for p_off, b_dc, b_dr, z_char, z_col in zzz_specs:
+            prog = ((f / float(num_frames)) + p_off) % 1.0
+            zc = int(round(head_c + b_dc + prog * 4.0 + math.sin(prog * math.pi * 2.0) * 0.7))
+            zr = int(round(head_r + b_dr - prog * 3.5))
+            if 1 <= zc < cols - 1 and 2 <= zr < rows - 2:
+                zx = vx + zc * cw + cw / 2.0
+                zy = vy + zr * ch + ch / 2.0 + 3.0
+                col_final = "#475569" if prog > 0.82 else z_col
+                text_by_color.setdefault(col_final, []).append((zx, zy, z_char))
 
         for color, items in text_by_color.items():
             lines.append(f'      <g fill="{color}">')
