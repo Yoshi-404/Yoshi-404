@@ -76,7 +76,7 @@
 
 <p align="center">
   <a href="https://skillicons.dev">
-    <img src="https://skillicons.dev/icons?i=cpp,c,py,dart,flutter,ts,js,react,nextjs,tailwind,figma,git,githubactions,vercel,linux&perline=8" alt="Tech Stack" />
+    <img src="https://skillicons.dev/icons?i=cpp,c,py,django,dart,flutter,ts,js,react,nextjs,tailwind,figma,docker,git,githubactions,vercel,linux&perline=9" alt="Tech Stack" />
   </a>
 </p>
 
@@ -138,6 +138,30 @@
         <img src="https://img.shields.io/badge/Vercel-161b22?style=flat&logo=vercel&logoColor=white" alt="Vercel" />
       </p>
       <sub><a href="https://kutsu-lab.vercel.app"><b>Deploy na Vercel ↗</b></a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h4><a href="https://github.com/Yoshi-404/Printer_Toner_manage_system">Printer Toner Management System</a></h4>
+      <p><i>Monitoramento corporativo de impressoras via SNMP/SNMPv3</i></p>
+      <p>Sistema corporativo em Django para monitoramento e gestão de níveis de toner de impressoras em tempo real via SNMP e SNMPv3, com suporte a Docker.</p>
+      <p>
+        <img src="https://img.shields.io/badge/Django-161b22?style=flat&logo=django&logoColor=092E20" alt="Django" />
+        <img src="https://img.shields.io/badge/Python-161b22?style=flat&logo=python&logoColor=3776AB" alt="Python" />
+        <img src="https://img.shields.io/badge/Docker-161b22?style=flat&logo=docker&logoColor=2496ED" alt="Docker" />
+      </p>
+      <sub><a href="https://github.com/Yoshi-404/Printer_Toner_manage_system"><b>Repositório GitHub</b></a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <h4><a href="https://github.com/Yoshi-404/sinuca-boteco-3d">Sinuca de Boteco 3D</a></h4>
+      <p><i>Simulador 3D de sinuca brasileira com PyOpenGL e física de colisão</i></p>
+      <p>Simulador 3D interativo construído em Python, PyOpenGL e Pygame com física de colisão, efeito na bola branca (English) e iluminação Phong.</p>
+      <p>
+        <img src="https://img.shields.io/badge/Python-161b22?style=flat&logo=python&logoColor=3776AB" alt="Python" />
+        <img src="https://img.shields.io/badge/OpenGL-161b22?style=flat&logo=opengl&logoColor=5586A4" alt="OpenGL" />
+        <img src="https://img.shields.io/badge/Pygame-161b22?style=flat&logo=python&logoColor=yellow" alt="Pygame" />
+      </p>
+      <sub><a href="https://github.com/Yoshi-404/sinuca-boteco-3d"><b>Repositório GitHub</b></a></sub>
     </td>
   </tr>
 </table>
