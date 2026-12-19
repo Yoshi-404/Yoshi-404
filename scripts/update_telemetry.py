@@ -134,99 +134,66 @@ def fetch_github_telemetry():
         }
 
 
-# Two breathing poses for the curled-up sleeping cat (inhale / exhale) + tail curl variations
-CAT_INHALE = [
-    r"         |\__/,|   (`\          ",
-    r"       _.|o o  |_   ) )         ",
-    r"     -(((---(((--------         ",
+# Cozy curled-up sleeping cat in side-profile (head resting on paws, arched tabby back, swaying tail)
+# Uses '#' as an interior fur-fill marker that gets rendered with shaded ASCII fur blocks.
+CAT_POSE_0 = [
+    r"         /\___/\                            ",
+    r"        /#######\                           ",
+    r"       |##-###-##|    _..---.._             ",
+    r"       =\###w###/=  .'###~#~###'.           ",
+    r"         )#####(   /##~#####~####\    __    ",
+    r"        /#######\ /#####~#####~###\  /##\   ",
+    r"       |##(___)##|#########~#######||####|  ",
+    r"        \_______/___________________\\__/   ",
 ]
 
-# Larger, super-cozy curled-up sleeping cat ASCII art (40 cols x 12 rows)
-# Pose 0: exhale (relaxed)
-CAT_POSE_EXHALE = [
-    r"              /\_/\                     ",
-    r"         ____/ - - \                    ",
-    r"       /~    =  t  =~\    .---.         ",
-    r"      /     `---v---' \  /  _  \        ",
-    r"     |   .   .   .     |/  / \  \       ",
-    r"     |  ( ) ( )        |  |   |  |      ",
-    r"     |   '---'   .---. |  |   |  |      ",
-    r"      \    _    /  _  \ \  \_/  /       ",
-    r"   jgs `--(_)--'  (_)  `-'-----'        ",
+CAT_POSE_1 = [
+    r"                                            ",
+    r"         /\___/\                            ",
+    r"        /#######\     _..---.._             ",
+    r"       |##u###u##|  .'###~#~###'.      .-.  ",
+    r"       =\###w###/= /##~#####~####\    /##/  ",
+    r"         )#####(  /#####~#####~###\  |##/   ",
+    r"        /#######\|#########~#######| |#/    ",
+    r"       |##(___)##|_________________|/_/     ",
 ]
 
-# Let's craft a clean, original, shaded ASCII sleeping cat without any signature ("jgs")
-# and with authentic cell shading + breathing + tail animation!
-CAT_ART_BASE = [
-    r"           |\      _,,,---,,_           ",
-    r"          /,`.-'`'    -.  ;-;;,_        ",
-    r"         |,4-  ) )-,_. ,\ (  `'-'       ",
-    r"        '---''(_/--'  `-'\_)            ",
-]
-
-# A larger, expressive curled-up sleeping cat that fills the 66x24 grid nicely:
-CAT_ART_LARGE_0 = [
-    r"               /\_/\                    ",
-    r"          ____/ - - \                   ",
-    r"        /~    =  w  =~\                 ",
-    r"       /   .---.       \      .--.      ",
-    r"      /   /     \   .   \    /    \     ",
-    r"     |   |  ~~~  |       |  |  /\  |    ",
-    r"     |   |  ~~~  |   .   |  | |  | |    ",
-    r"      \   \     /       /   |  \/  |    ",
-    r"       \   `---'   _   /     \    /     ",
-    r"        `--(___)--(___)'------'--'      ",
-]
-
-CAT_ART_LARGE_1 = [
-    r"                                        ",
-    r"               /\_/\                    ",
-    r"          ____/ u u \                   ",
-    r"        /~    =  w  =~\                 ",
-    r"       /   .---.       \      .---.     ",
-    r"      /   /     \   .   \    /     \    ",
-    r"     |   |  ~~~  |       |  |  / \  |   ",
-    r"     |   |  ~~~  |   .   |  | |   | |   ",
-    r"      \   \     /       /    \ \_/ /    ",
-    r"       `--(___)--(___)'-------'---'     ",
-]
-
-CAT_ART_LARGE_2 = [
-    r"               /\_/\                    ",
-    r"          ____/ - - \                   ",
-    r"        /~    =  w  =~\                 ",
-    r"       /   .---.       \       .--.     ",
-    r"      /   /     \   .   \     /    \    ",
-    r"     |   |  ~~~  |       |   |  /\  |   ",
-    r"     |   |  ~~~  |   .   |  /  /  | |   ",
-    r"      \   \     /       /  |  |  / /    ",
-    r"       \   `---'   _   /    \  `--'     ",
-    r"        `--(___)--(___)'-----`----'     ",
+CAT_POSE_2 = [
+    r"         /\___/\                            ",
+    r"        /#######\                           ",
+    r"       |##-###-##|    _..---.._             ",
+    r"       =\###w###/=  .'###~#~###'.           ",
+    r"         )#####(   /##~#####~####\          ",
+    r"        /#######\ /#####~#####~###\  .--.   ",
+    r"       |##(___)##|#########~#######|(####)  ",
+    r"        \_______/___________________\`--'   ",
 ]
 
 
 def simulate_sleeping_cat_frames(num_frames, cols, rows, cw, ch, vx, vy):
     """
     Renders a 12-frame seamless sleeping cat animation on the monospace cell grid:
-    - Coherent curled-up ASCII cat with gentle breathing (3 poses) and tail swish
-    - Soft cell shading under the cat's body & cushion glow
+    - Unmistakable curled-up sleeping cat with shaded ASCII fur interior,
+      closed sleepy eyes, whiskers, pink nose, tabby stripes, and swaying tail
+    - Soft cozy rug underneath
     - Floating 'z' / 'Z' sleep bubbles drifting up-right from the head
     - Twinkling ambient pixel motes in the dark terminal grid
     """
-    poses = [CAT_ART_LARGE_0, CAT_ART_LARGE_1, CAT_ART_LARGE_2, CAT_ART_LARGE_1]
-    cat_w = len(CAT_ART_LARGE_0[0])
-    cat_h = len(CAT_ART_LARGE_0)
+    poses = [CAT_POSE_0, CAT_POSE_1, CAT_POSE_2, CAT_POSE_1]
+    cat_w = len(CAT_POSE_0[0])
+    cat_h = len(CAT_POSE_0)
 
-    # Center cat in the 66x24 grid, slightly lower-left to leave room for floating Zzz top-right
-    start_c = (cols - cat_w) // 2 - 2
+    # Center cat nicely in the 66x24 grid
+    start_c = (cols - cat_w) // 2 + 1
     start_r = (rows - cat_h) // 2 + 2
 
     # Cushion / rug line under the cat
     cushion_r = start_r + cat_h
-    cushion_c0 = start_c + 4
+    cushion_c0 = start_c + 5
     cushion_c1 = start_c + cat_w - 3
 
     ambient_colors = ["#38bdf8", "#818cf8", "#f43f5e", "#bed4ff"]
+    fur_glyphs = ".:;:"
     frames_svg = []
 
     for f in range(num_frames):
@@ -242,13 +209,12 @@ def simulate_sleeping_cat_frames(num_frames, cols, rows, cw, ch, vx, vy):
         # 1. Soft cozy mat/rug under the cat
         for c in range(cushion_c0, cushion_c1):
             occupied.add((c, cushion_r))
-            ch_mat = "─" if (c % 2 == 0) else "─"
             x = vx + c * cw
             y = vy + cushion_r * ch
             cell_rects.setdefault("#0f172a", []).append(f"M{x + 1},{y + 1}h{cw - 1}v{ch - 1}h-{cw - 1}z")
-            text_by_color.setdefault("#334155", []).append((x + cw / 2.0, y + ch / 2.0 + 3.0, ch_mat))
+            text_by_color.setdefault("#334155", []).append((x + cw / 2.0, y + ch / 2.0 + 3.0, "═"))
 
-        # 2. Cat ASCII cells with subtle depth shading & highlights
+        # 2. Cat ASCII cells with interior fur shading & highlights
         for dr, row_str in enumerate(pose):
             for dc, ch_glyph in enumerate(row_str):
                 if ch_glyph == " ":
@@ -261,36 +227,50 @@ def simulate_sleeping_cat_frames(num_frames, cols, rows, cw, ch, vx, vy):
                 x = vx + c * cw
                 y = vy + r * ch
 
-                # Determine character color & subtle cell backdrop
-                if ch_glyph in ("-", "u") and dr in (1, 2) and 13 <= dc <= 20:
+                if ch_glyph == "#":
+                    # Interior fur cell: shaded slate block + subtle fur texture
+                    h_val = hash3(dc, dr, 42)
+                    bg_col = "#162033" if h_val > 0.45 else "#121a2b"
+                    fg_col = "#334155" if h_val > 0.35 else "#1e293b"
+                    render_ch = fur_glyphs[int(h_val * len(fur_glyphs)) % len(fur_glyphs)]
+                elif ch_glyph in ("-", "u") and dr in (2, 3) and 9 <= dc <= 15:
                     # Closed sleepy eyes
                     fg_col = "#38bdf8"
-                    bg_col = "#162032"
-                elif ch_glyph == "w" and dr in (2, 3) and 15 <= dc <= 19:
-                    # Cute nose/mouth
+                    bg_col = "#16243a"
+                    render_ch = ch_glyph
+                elif ch_glyph == "w" and dr in (3, 4) and 11 <= dc <= 13:
+                    # Cute pink nose
                     fg_col = "#fb7185"
-                    bg_col = "#1e1624"
-                elif ch_glyph in ("/", "\\", "_") and dr <= 1 and 14 <= dc <= 21:
-                    # Ears
-                    fg_col = "#e2e8f0"
-                    bg_col = "#161d2b"
+                    bg_col = "#22182b"
+                    render_ch = ch_glyph
+                elif ch_glyph == "=" and dr in (3, 4) and (dc <= 8 or 16 <= dc <= 18):
+                    # Whiskers
+                    fg_col = "#94a3b8"
+                    bg_col = "#0d131f"
+                    render_ch = ch_glyph
+                elif ch_glyph in ("/", "\\", "_") and dr <= 1 and 8 <= dc <= 16:
+                    # Pointy ears
+                    fg_col = "#f1f5f9"
+                    bg_col = "#1a2438"
+                    render_ch = ch_glyph
                 elif ch_glyph == "~":
-                    # Warm purring stripes
+                    # Tabby stripes on back
                     fg_col = "#818cf8"
-                    bg_col = "#131928"
+                    bg_col = "#182138"
+                    render_ch = ch_glyph
                 else:
-                    # Main fur outline & body
-                    fg_col = "#cbd5e1"
-                    bg_col = "#111827"
+                    # Crisp fur outline & paws
+                    fg_col = "#e2e8f0"
+                    bg_col = "#131c2e"
+                    render_ch = ch_glyph
 
                 cell_rects.setdefault(bg_col, []).append(f"M{x + 1},{y + 1}h{cw - 1}v{ch - 1}h-{cw - 1}z")
-                text_by_color.setdefault(fg_col, []).append((x + cw / 2.0, y + ch / 2.0 + 3.0, ch_glyph))
+                text_by_color.setdefault(fg_col, []).append((x + cw / 2.0, y + ch / 2.0 + 3.0, render_ch))
 
         # 3. Floating 'z' / 'Z' sleep bubbles drifting up-right from the cat's head
-        head_c = start_c + 22
+        head_c = start_c + 17
         head_r = start_r + 1
         zzz_specs = [
-            # (phase_offset, base_dc, base_dr, glyph, color)
             (0.0, 0, 0, "z", "#38bdf8"),
             (0.33, 3, -2, "Z", "#7dd3fc"),
             (0.66, 6, -4, "Z", "#818cf8"),
@@ -303,7 +283,6 @@ def simulate_sleeping_cat_frames(num_frames, cols, rows, cw, ch, vx, vy):
                 occupied.add((zc, zr))
                 zx = vx + zc * cw + cw / 2.0
                 zy = vy + zr * ch + ch / 2.0 + 3.0
-                # Fade top bubble slightly by switching to softer shade at high prog
                 col_final = "#475569" if prog > 0.82 else z_col
                 text_by_color.setdefault(col_final, []).append((zx, zy, z_char))
 
