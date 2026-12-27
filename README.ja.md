@@ -183,3 +183,11 @@
     <img src="https://skillicons.dev/icons?i=twitter" height="40" alt="X / Twitter" />
   </a>
 </p>
+
+<p align="right">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/ascii-cat-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/ascii-cat-light.svg">
+    <img src="./assets/ascii-cat-dark.svg" alt="ASCII 眠る猫" width="210">
+  </picture>
+</p>
