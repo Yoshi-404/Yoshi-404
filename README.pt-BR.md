@@ -65,12 +65,12 @@
     </td>
     <td width="50%" valign="top">
       <h4>Taiko Studio</h4>
-      <p><i>Produto web interativo trilíngue (PT / EN / JP)</i></p>
-      <p><b>Problema → Entrega:</b> Produto web comercializável projetado para o público brasileiro e japonês, com regras de domínio estruturadas e <b>22 testes automatizados</b> garantindo entregas confiáveis.</p>
+      <p><i>Editor desktop e web de partituras de taiko e taishōgoto</i></p>
+      <p><b>Problema → Entrega:</b> Grupos de taiko e taishōgoto não contavam com editores de notação dedicados. Editor desktop/web trilíngue (PT/EN/JP) com <b>exportação para PDF, MIDI e áudio</b>, validado com <b>22 testes automatizados</b>.</p>
       <p>
-        <img src="https://img.shields.io/badge/Next.js-161b22?style=flat&logo=nextdotjs&logoColor=white" alt="Next.js" />
+        <img src="https://img.shields.io/badge/React-161b22?style=flat&logo=react&logoColor=61DAFB" alt="React" />
         <img src="https://img.shields.io/badge/TypeScript-161b22?style=flat&logo=typescript&logoColor=3178C6" alt="TypeScript" />
-        <img src="https://img.shields.io/badge/22_Testes-161b22?style=flat" alt="22 Testes" />
+        <img src="https://img.shields.io/badge/Tauri-161b22?style=flat&logo=tauri&logoColor=FFC131" alt="Tauri" />
       </p>
       <sub>Status: <b>Produto Comercial</b></sub>
     </td>

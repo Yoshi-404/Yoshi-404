@@ -65,12 +65,12 @@
     </td>
     <td width="50%" valign="top">
       <h4>Taiko Studio</h4>
-      <p><i>日英葡3言語対応 インタラクティブWebプロダクト（PT / EN / JP）</i></p>
-      <p><b>課題 → 成果：</b> ブラジルおよび日本のユーザー向けに販売可能な多言語Webプロダクトを設計・実装。構造化されたドメインロジックと<b>22件の自動テスト</b>により安定したリリースを実現。</p>
+      <p><i>和太鼓・大正琴向け デスクトップ＆Web楽譜エディタ</i></p>
+      <p><b>課題 → 成果：</b> 和太鼓や大正琴の専用記譜ツールが不足している課題に対し、<b>PDF・MIDI・音声エクスポート</b>を備えた3言語対応（PT/EN/JP）のデスクトップ＆Web楽譜エディタを開発（<b>22件の自動テスト</b>）。</p>
       <p>
-        <img src="https://img.shields.io/badge/Next.js-161b22?style=flat&logo=nextdotjs&logoColor=white" alt="Next.js" />
+        <img src="https://img.shields.io/badge/React-161b22?style=flat&logo=react&logoColor=61DAFB" alt="React" />
         <img src="https://img.shields.io/badge/TypeScript-161b22?style=flat&logo=typescript&logoColor=3178C6" alt="TypeScript" />
-        <img src="https://img.shields.io/badge/22_Tests-161b22?style=flat" alt="22 Tests" />
+        <img src="https://img.shields.io/badge/Tauri-161b22?style=flat&logo=tauri&logoColor=FFC131" alt="Tauri" />
       </p>
       <sub>ステータス：<b>商用プロダクト</b></sub>
     </td>
